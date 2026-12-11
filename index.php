@@ -6,6 +6,14 @@ session_start();
 if (!isset($_SESSION['data'])) {
     $_SESSION['data'] = [];
 }
+// Hapus data
+if (isset($_GET['hapus'])) {
+    $index = $_GET['hapus'];
+    unset($_SESSION['data'][$index]);
+    $_SESSION['data'] = array_values($_SESSION['data']);
+    header("Location: index.php");
+    exit;
+}
 
 $pesan = "";
 $error = [];
@@ -46,6 +54,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                . $mhs->hitungNilaiAkhir() . ", Grade: " . $mhs->getGrade()
                . " (" . $mhs->getKeterangan() . ")";
     }
+}
+
+// Hitung rata-rata kelas (pakai perulangan)
+$total = 0;
+foreach ($_SESSION['data'] as $m) {
+    $total = $total + $m->hitungNilaiAkhir();
+}
+$jumlah = count($_SESSION['data']);
+
+if ($jumlah > 0) {
+    $rata = $total / $jumlah;
+} else {
+    $rata = 0;
 }
 ?>
 <!DOCTYPE html>
@@ -96,6 +117,44 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </form>
 
             <p class="mt-3">Jumlah data tersimpan: <?php echo count($_SESSION['data']); ?></p>
+            <div class="card mt-4">
+    <div class="card-header bg-success text-white">Daftar Nilai Mahasiswa</div>
+    <div class="card-body">
+        <table class="table table-bordered table-striped">
+            <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Nilai Akhir</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+
+            <?php if ($jumlah == 0) { ?>
+                <tr>
+                    <td colspan="7" class="text-center">Belum ada data.</td>
+                </tr>
+            <?php } ?>
+
+            <?php foreach ($_SESSION['data'] as $i => $m) { ?>
+                <tr>
+                    <td><?php echo $i + 1; ?></td>
+                    <td><?php echo $m->getNama(); ?></td>
+                    <td><?php echo $m->getNim(); ?></td>
+                    <td><?php echo $m->hitungNilaiAkhir(); ?></td>
+                    <td><?php echo $m->getGrade(); ?></td>
+                    <td><?php echo $m->getStatus(); ?></td>
+                    <td>
+                        <a href="?hapus=<?php echo $i; ?>" class="btn btn-sm btn-danger">Hapus</a>
+                    </td>
+                </tr>
+            <?php } ?>
+        </table>
+
+        <p>Jumlah mahasiswa: <?php echo $jumlah; ?> | Rata-rata kelas: <?php echo number_format($rata, 2); ?></p>
+    </div>
+</div>
         </div>
     </div>
 </div>
